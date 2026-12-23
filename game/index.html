@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Sheen</title>
+<link rel="stylesheet" href="fonts.css">
+<style>
+:root{--wall:#ece9e4;--text:#23262b;--muted:#60646c;--ui:"Instrument Sans",system-ui,sans-serif;color-scheme:light}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--wall);color:var(--text);font:400 16px/1.5 var(--ui);-webkit-font-smoothing:antialiased;overflow:hidden;overscroll-behavior:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid #3f6fb0;outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#stage{height:100%;padding-bottom:env(safe-area-inset-bottom,0px);display:flex;flex-direction:column;background:var(--plate,#000)}
+#bar{flex:none;height:calc(50px + env(safe-area-inset-top));flex-shrink:0;padding:env(safe-area-inset-top) 6px 0 10px;display:flex;align-items:center;gap:2px;color:var(--fg,#fff)}
+#bar .ttl{flex:1;justify-content:start;font:400 21px/1 var(--face);padding:0 6px;height:44px}
+#bar button{height:44px;min-width:44px;padding:0 8px;border-radius:12px;display:grid;place-items:center;font-size:18px}
+#bar svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:350px){#bar button{min-width:37px;padding:0 4px}#bar .ttl{font-size:18px;padding:0 2px}}
+.film #bar{display:none}
+#wrap{flex:1;min-height:0;display:flex;justify-content:center;position:relative}
+#cv{display:block;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#notes{position:absolute;inset:0;background:rgba(10,12,18,.5);display:flex;align-items:flex-end;justify-content:center}
+#notes .sheet{width:min(100%,520px);max-height:92%;overflow-y:auto;background:var(--plate);color:var(--fg);border-radius:22px 22px 0 0;padding:22px 18px 26px;display:flex;flex-direction:column;gap:18px}
+#notes h2{font:400 30px/1.1 var(--face);margin:0}
+#notes h3{font:600 16px/1.4 var(--ui);margin:0 0 6px;color:var(--ac)}
+#notes p{margin:0}.fine{font-size:14px;opacity:.78;padding-top:8px}
+#notes .close{align-self:stretch;min-height:52px;border-radius:99px;background:var(--ac);color:var(--acink);font-weight:600}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:8px}
+.tile{position:relative;aspect-ratio:4/5;border-radius:10px;overflow:hidden;background:rgba(255,255,255,.1);padding:0;font-size:15px}
+.tile canvas{position:absolute;inset:0;width:100%;height:100%}
+.tile span{position:absolute;left:0;right:0;bottom:0;padding:12px 2px 4px;text-align:center}
+.tile canvas+span{background:linear-gradient(transparent,rgba(8,10,16,.7));color:#fff}
+.tile.on{outline:2px solid var(--ac);outline-offset:1px}
+.opts{display:grid;gap:8px}.opts.two{grid-template-columns:1fr 1fr}
+.opts button{min-height:52px;border-radius:14px;background:rgba(255,255,255,.1);padding:6px 10px}
+.opts .on{background:var(--ac);color:var(--acink)}
+.opts b{font:600 13px/1 var(--ui);border:1.5px solid currentColor;border-radius:5px;padding:2px 5px;margin-left:6px;opacity:.8}
+.sw{display:grid;gap:8px}.sw button{display:flex;align-items:center;gap:12px;text-align:left;min-height:56px;padding:8px 14px;border-radius:14px;background:rgba(255,255,255,.1)}
+.sw span{flex:1}.sw small{display:block;font-size:14px;opacity:.75}
+.sw i{flex:none;width:46px;height:28px;border-radius:99px;border:2px solid currentColor;position:relative;opacity:.7}
+.sw i::after{content:"";position:absolute;top:4px;left:4px;width:16px;height:16px;border-radius:50%;background:currentColor;transition:transform .2s}
+.sw [aria-checked=true] i{background:var(--ac);color:var(--acink);border-color:var(--ac);opacity:1}.sw [aria-checked=true] i::after{transform:translateX(18px)}
+#pic{width:100%;height:auto;border-radius:12px;display:block;-webkit-touch-callout:default}
+#logtext{width:100%;border-radius:12px;border:0;padding:12px;background:rgba(0,0,0,.3);color:inherit;font:14px/1.4 ui-monospace,monospace}
+</style>
+<section id="stage">
+  <div id="bar">
+    <button class="ttl" id="ttl" aria-live="off"></button>
+    <button id="list" aria-label="Boards and album"><svg viewBox="0 0 20 20"><rect x="3" y="3" width="5.500" height="6" rx="1.500"/><rect x="11.500" y="3" width="5.500" height="6" rx="1.500"/><rect x="3" y="12" width="5.500" height="5" rx="1.500"/><rect x="11.500" y="12" width="5.500" height="5" rx="1.500"/></svg></button>
+    <button id="film" aria-label="Film mode"><svg viewBox="0 0 20 20"><rect x="2" y="5" width="11" height="10" rx="2.500"/><path d="m13 9 5-2.500v7L13 11"/></svg></button>
+    <button id="again" aria-label="Start this board again"><svg viewBox="0 0 20 20"><path d="M15.500 6.500A6.500 6.500 0 1 0 16.500 11M16 3v4h-4"/></svg></button>
+    <button id="mute" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 20 20"><path d="M7.500 15V5l8-1.500V13"/><circle cx="5.500" cy="15" r="2"/><circle cx="13.500" cy="13" r="2"/></svg></button>
+    <button id="info" aria-label="Design notes and experiments"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="7.500"/><path d="M10 9.500v4M10 6.600v.1"/></svg></button>
+  </div>
+  <div id="wrap">
+    <canvas id="cv" aria-label="Game board"></canvas>
+    <div id="notes" hidden><div class="sheet" id="sheet"></div></div>
+  </div>
+</section>
+
+<script src="js/app.js"></script>
+<script src="js/native.js"></script>
+<script src="js/core.js"></script>
+<script src="js/kit.js"></script>
+<script src="js/rules.js"></script>
+<script src="js/art.js"></script>
+<script src="js/foam.js"></script>
+<script src="js/view.js"></script>
+<script src="js/levels.js"></script>
+<script src="js/game.js"></script>
+<script src="js/shell.js"></script>
+</body>
+</html>

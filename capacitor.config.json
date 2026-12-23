@@ -1,0 +1,12 @@
+{
+  "appId": "com.prosperincode.sheen",
+  "appName": "Sheen",
+  "webDir": "game",
+  "backgroundColor": "#1a1830",
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "native",
+      "initialViewportFitValueHint": "cover"
+    }
+  }
+}
